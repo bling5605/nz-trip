@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#0f766e" />
+<title>紐西蘭行程 🇳🇿</title>
+<style>
+  :root {
+    --teal: #0f766e;
+    --teal-dark: #115e59;
+    --teal-light: #ccfbf1;
+    --orange: #ea580c;
+    --amber: #f59e0b;
+    --pink: #db2777;
+    --bg: #f0fdfa;
+    --card: #ffffff;
+    --text: #0f172a;
+    --soft: #64748b;
+    --border: #e2e8f0;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.06);
+    --shadow-md: 0 4px 12px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", Roboto, sans-serif;
+    background: linear-gradient(180deg, #ecfeff 0%, var(--bg) 200px);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: #fff;
+    padding: 22px 18px 18px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "🏔️";
+    position: absolute;
+    right: -10px; top: -8px;
+    font-size: 96px;
+    opacity: 0.18;
+    transform: rotate(-15deg);
+  }
+  .hero h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .hero .sub { font-size: 13px; opacity: 0.92; }
+  .tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 13px 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--soft);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+    font-weight: 600;
+  }
+  .search-bar {
+    background: #fff;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-bar input {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #f8fafc url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>") no-repeat 12px center;
+    background-size: 16px;
+    outline: none;
+  }
+  .search-bar input:focus { border-color: var(--teal); background-color: #fff; }
+  .container { padding: 14px 12px 80px; max-width: 720px; margin: 0 auto; }
+  .day-card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .day-card:hover { box-shadow: var(--shadow-md); }
+  .day-header {
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #ecfeff, #f0fdfa);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-tag {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .day-route {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .day-route .arrow {
+    color: var(--soft);
+    font-size: 18px;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .day-card.collapsed .arrow { transform: rotate(-90deg); }
+  .day-card.collapsed .day-body { display: none; }
+  .day-body { padding: 6px 16px 14px; }
+  .section {
+    margin-top: 12px;
+    border-top: 1px dashed #e2e8f0;
+    padding-top: 10px;
+  }
+  .section:first-child { border-top: none; padding-top: 0; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--soft);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
+  }
+  .section-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--teal-light);
+  }
+  .section.meal-breakfast .section-icon { background: #fef3c7; }
+  .section.meal-lunch .section-icon { background: #fed7aa; }
+  .section.meal-dinner .section-icon { background: #e0e7ff; }
+  .section.accommodation .section-icon { background: #fce7f3; }
+  .section.notes .section-icon { background: #fef9c3; }
+  .section.opinion .section-icon { background: #d1fae5; }
+  .section-content {
+    font-size: 14px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.6;
+  }
+  .section-content a { color: var(--teal); text-decoration: none; word-break: break-all; }
+  .section-content a:hover { text-decoration: underline; }
+  .section.notes .section-content {
+    background: #fffbeb;
+    border-left: 3px solid var(--amber);
+    padding: 8px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+  }
+  .acc-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .acc-header {
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #fce7f3, #fdf2f8);
+    border-bottom: 1px solid var(--border);
+  }
+  .acc-place {
+    font-size: 12px;
+    color: var(--pink);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .acc-hotel { font-size: 16px; font-weight: 600; color: var(--text); }
+  .acc-body { padding: 12px 14px; }
+  .acc-row {
+    display: flex;
+    padding: 6px 0;
+    font-size: 13.5px;
+    align-items: flex-start;
+  }
+  .acc-row + .acc-row { border-top: 1px dashed #f1f5f9; }
+  .acc-row .label { flex: 0 0 78px; color: var(--soft); font-size: 13px; }
+  .acc-row .value { flex: 1; white-space: pre-wrap; word-break: break-word; }
+  .price { color: var(--orange); font-weight: 600; }
+  .summary {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-md);
+  }
+  .summary h3 { margin: 0 0 10px; font-size: 15px; opacity: 0.95; }
+  .summary .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    font-size: 14px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+  }
+  .summary .stat-row:first-of-type { border-top: none; }
+  .summary .big { font-size: 22px; font-weight: 700; }
+  .empty {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--soft);
+    margin: 14px 0;
+    border: 1px solid var(--border);
+  }
+  .fab {
+    position: fixed;
+    right: 14px; bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 80;
+  }
+  .fab button {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--teal);
+    color: #fff;
+    font-size: 18px;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .fab button.show { display: flex; }
+  mark { background: #fde68a; padding: 0 2px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🇳🇿 紐西蘭 9 日行程</h1>
+  <div class="sub">2026/5/23 (六) → 5/31 (日)</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="itinerary">📅 每日行程</div>
+  <div class="tab" data-tab="accommodation">🏨 住宿</div>
+  <div class="tab" data-tab="places">📍 景點清單</div>
+</div>
+
+<div class="search-bar">
+  <input id="searchInput" type="search" placeholder="搜尋行程內容..." autocomplete="off" />
+</div>
+
+<div class="container">
+  <div id="content"></div>
+</div>
+
+<div class="fab">
+  <button id="expandAll" title="全部展開">⤡</button>
+  <button id="collapseAll" title="全部收起">⤢</button>
+  <button id="scrollTop" title="回頂部">↑</button>
+</div>
+
+<script>
+(function() {
+  // ============ 內嵌資料（直接從 Google Sheet 同步） ============
+  const ITINERARY = [
+    {
+      day: "D1 05/23 (六)",
+      route: "基督城國際機場 → 蒂卡波",
+      breakfast: "",
+      lunch: "15:30 拿車 →（開車到蒂卡波要 3 hr）",
+      dinner: "晚餐：Formosa Modern Asian Cuisine 餐廳\n（隨便在路上找的一間，怕開到沒東西吃）\n景點：休息 / 逛超市",
+      opinion: "",
+      accommodation: "蒂卡波 - Glenvue ⭐ Book Tekapo - Glenvue",
+      notes: ""
+    },
+    {
+      day: "D2 05/24 (日)",
+      route: "蒂卡波",
+      breakfast: "10:00 出門\n早餐：The Greedy Cow Cafe（有名的樣子 ★4）\n景點：Lake Tekapo Picnic Bench - 湖畔散步\n     Cowans Hill Trail 考恩斯山步道（1-2 hr，很多人推因為風景視野好，不會太難，私心想走，看大家）\n擇一",
+      lunch: "景點：Burkes Pass 復古小鎮 / 約翰山天文臺（一台車 8 NZD）",
+      dinner: "好牧羊人教堂",
+      opinion: "",
+      accommodation: "蒂卡波 - Glenvue",
+      notes: ""
+    },
+    {
+      day: "D3 05/25 (一)",
+      route: "蒂卡波 → 庫克山 → 瓦納卡",
+      breakfast: "7:00 要出門 → 庫克山\n行程：塔斯曼冰川（8:45）",
+      lunch: "吃的：Mt Cook Alpine Salmon Shop（吃鮭魚）\n景點：Lake Pukaki and Mount Cook view point\n前往瓦那卡民宿（車程約 2 hr）",
+      dinner: "晚餐：Big Fig Wanaka（走路四分鐘）",
+      opinion: "",
+      accommodation: "瓦納卡 - Clearbrook Motels Wanaka",
+      notes: ""
+    },
+    {
+      day: "D4 05/26 (二)",
+      route: "瓦納卡 → 皇后鎮",
+      breakfast: "景點：孤獨的樹",
+      lunch: "吃的：\nTLV Restaurant & Bar 訂 12:00\n（備選）Scroggin Coffee and Eatery\n→ 皇后鎮（1 hr）",
+      dinner: "晚餐：Flame Bar & Grill（訂 19:30）\n鎮上逛街",
+      opinion: "",
+      accommodation: "皇后鎮 - Platinum Queenstown Villa Apartments",
+      notes: ""
+    },
+    {
+      day: "D5 05/27 (三)",
+      route: "皇后鎮",
+      breakfast: "行程：SkyLine + 溜溜車",
+      lunch: "午餐：Fergburger\n景點：Lake Wakatipu 散步 + 箭鎮",
+      dinner: "",
+      opinion: "",
+      accommodation: "皇后鎮",
+      notes: "🪂 跳傘 2026/5/27 11:00"
+    },
+    {
+      day: "D6 05/28 (四)",
+      route: "皇后鎮",
+      breakfast: "",
+      lunch: "午餐：Stratosfare Restaurant & Bar 訂位\n景點：格林諾奇",
+      dinner: "",
+      opinion: "",
+      accommodation: "皇后鎮",
+      notes: ""
+    },
+    {
+      day: "D7 05/29 (五)",
+      route: "皇后鎮 → 但尼丁",
+      breakfast: "10:00 退房\n早餐：The Boat Shed Cafe（有湖景）/ The Boat Shed Bakery\n出發（路程 3 hr 30 min）",
+      lunch: "景點：八角廣場 city walk\n→ First Church of Otago（奧塔哥第一教堂）\n→ St. Paul's Cathedral（聖保羅大教堂）\n→ Dunedin Town Hall（但尼丁市政廳）\n→ Dunedin Public Art Gallery（但尼丁美術館）\n景點 2：Baldwin Street（世界最陡街道 - 鮑德溫街）",
+      dinner: "",
+      opinion: "",
+      accommodation: "但尼丁 - Scenic Hotel Dunedin City",
+      notes: ""
+    },
+    {
+      day: "D8 05/30 (六)",
+      route: "但尼丁 → 奧瑪魯 → 基督城",
+      breakfast: "預計吃：Buster Greens（可訂 11:00 - 12:30）",
+      lunch: "",
+      dinner: "晚餐：Amazonita",
+      opinion: "",
+      accommodation: "基督城 - Golden Hotel",
+      notes: ""
+    },
+    {
+      day: "D9 05/31 (日)",
+      route: "基督城 → 墨爾本",
+      breakfast: "",
+      lunch: "",
+      dinner: "",
+      opinion: "",
+      accommodation: "",
+      notes: "✈️ 回程"
+    }
+  ];
+
+  const ACCOMMODATION = [
+    {
+      place: "蒂卡波",
+      hotel: "Glenvue",
+      date: "5/23 - 5/25（三天兩夜）",
+      twd: "17,357",
+      fee: "5/15 前免費取消\n5/13 付款 17,357 ＝ 928.26 NZD",
+      booker: "亮",
+      note: ""
+    },
+    {
+      place: "瓦納卡",
+      hotel: "克里爾布魯克服務式汽車旅館 & 公寓",
+      date: "5/25 - 5/26（兩天一夜）",
+      twd: "8,534",
+      fee: "5/11 前免費取消，到店付款\n8,534 NT ＝ 394.64 AUD",
+      booker: "高子晴",
+      note: ""
+    },
+    {
+      place: "皇后鎮",
+      hotel: "湖景三臥室 Villa",
+      date: "5/26 - 5/29（四天三夜）",
+      twd: "33,213",
+      fee: "5/12 前免費取消\n5/9 付款 33,213 NT ＝ 1,774.68 NZD",
+      booker: "亮",
+      note: "已刷 33,213"
+    },
+    {
+      place: "但尼丁",
+      hotel: "但尼丁環景酒店",
+      date: "5/29 - 5/30（兩天一夜）",
+      twd: "7,474",
+      fee: "5/27 前免費取消\n5/24 付款 7,474 ＝ 399.92 NZD",
+      booker: "亮",
+      note: "停飯店 30 美元；可停附近停車場走路五分鐘，或路邊停"
+    },
+    {
+      place: "基督城",
+      hotel: "Golden Hotel",
+      date: "5/30 - 5/31（兩天一夜）",
+      twd: "7,867",
+      fee: "5/28 前免費取消\n5/25 付款 7,867 ＝ 420.99 NZD",
+      booker: "亮",
+      note: ""
+    }
+  ];
+
+  const SUMMARY = {
+    total: "74,445",
+    items: [
+      { label: "給亮亮", value: "13,182.2" },
+      { label: "給高子晴 (8,534/5)", value: "1,707" },
+      { label: "9 天平均一人", value: "14,889.2" },
+      { label: "租車三人 (13,632/3)", value: "4,544 / 人（亮、高、彤）" }
+    ]
+  };
+
+  const PLACES = [
+    { day: "D1 05/23", route: "抵達 → 基督城 → 蒂卡波", stay: "蒂卡波", sights: "" },
+    { day: "D2 05/24", route: "蒂卡波（約 3 小時）", stay: "蒂卡波", sights: "Castle Hill\nBurkes Pass 復古小鎮\n約翰山 Mt. John\n好牧羊人教堂" },
+    { day: "D3 05/25", route: "蒂卡波 → 庫克山 → 瓦納卡", stay: "瓦納卡", sights: "塔斯曼冰川 8:45 場次（一人 17,000）" },
+    { day: "D4 05/26", route: "瓦納卡 → 皇后鎮", stay: "皇后鎮", sights: "孤獨的樹\nLake Wanaka 瓦納卡湖\nLake Hawea 哈威亞湖\n瓦納卡" },
+    { day: "D5 05/27", route: "皇后鎮", stay: "皇后鎮", sights: "🪂 跳傘 2026/5/27 11:00\nFergburger" },
+    { day: "D6 05/28", route: "皇后鎮", stay: "皇后鎮", sights: "溜溜車" },
+    { day: "D7 05/29", route: "皇后鎮 → 但尼丁", stay: "但尼丁", sights: "" },
+    { day: "D8 05/30", route: "但尼丁 → 奧瑪魯 → 基督城", stay: "基督城", sights: "" },
+    { day: "D9 05/31", route: "基督城 → 墨爾本", stay: "", sights: "" }
+  ];
+
+  // ============ 應用程式邏輯 ============
+  let activeTab = "itinerary";
+  let searchTerm = "";
+
+  const $content = document.getElementById("content");
+  const $searchInput = document.getElementById("searchInput");
+  const $tabs = document.querySelectorAll(".tab");
+  const $fabExpand = document.getElementById("expandAll");
+  const $fabCollapse = document.getElementById("collapseAll");
+  const $fabTop = document.getElementById("scrollTop");
+
+  function escapeHtml(s) {
+    if (s == null) return "";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+  function linkify(text) {
+    if (text == null) return "";
+    const escaped = escapeHtml(String(text));
+    return escaped.replace(/(https?:\/\/[^\s<>"]+)/g,
+      m => `<a href="${m}" target="_blank" rel="noopener noreferrer">${m}</a>`);
+  }
+  function highlight(html, term) {
+    if (!term) return html;
+    const safe = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(safe, "gi");
+    return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => {
+      if (tag) return tag;
+      return text.replace(re, hit => `<mark>${hit}</mark>`);
+    });
+  }
+  function matches(item) {
+    if (!searchTerm) return true;
+    const t = searchTerm.toLowerCase();
+    return Object.values(item).some(v => v && String(v).toLowerCase().includes(t));
+  }
+
+  function renderItinerary() {
+    const visible = ITINERARY.filter(matches);
+    if (visible.length === 0) {
+      $content.innerHTML = `<div class="empty">🔍 找不到符合條件的行程</div>`;
+      return;
+    }
+    const sec = [
+      { key: "breakfast", icon: "☕", label: "早餐 / 早上", cls: "meal-breakfast" },
+      { key: "lunch",     icon: "🍱", label: "午餐 / 中午", cls: "meal-lunch" },
+      { key: "dinner",    icon: "🍽️", label: "晚餐 / 晚上", cls: "meal-dinner" },
+      { key: "opinion",   icon: "💬", label: "吃飯意見",   cls: "opinion" },
+      { key: "accommodation", icon: "🏨", label: "住宿", cls: "accommodation" },
+      { key: "notes",     icon: "📝", label: "備註提醒",   cls: "notes" }
+    ];
+    let html = "";
+    visible.forEach(d => {
+      html += `<div class="day-card">
+        <div class="day-header" data-toggle>
+          <div class="day-tag">${escapeHtml(d.day)}</div>
+          <div class="day-route"><span>${highlight(linkify(d.route), searchTerm)}</span><span class="arrow">▾</span></div>
+        </div>
+        <div class="day-body">`;
+      sec.forEach(s => {
+        const v = (d[s.key] || "").trim();
+        if (!v) return;
+        html += `<div class="section ${s.cls}">
+          <div class="section-title"><span class="section-icon">${s.icon}</span>${s.label}</div>
+          <div class="section-content">${highlight(linkify(v), searchTerm)}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    $content.innerHTML = html;
+    attachToggle();
+  }
+
+  function renderAccommodation() {
+    const visible = ACCOMMODATION.filter(matches);
+    let html = "";
+    // Summary card
+    html += `<div class="summary">
+      <h3>💰 費用總覽</h3>
+      <div class="stat-row"><span>住宿總金額</span><span class="big">NT$ ${escapeHtml(SUMMARY.total)}</span></div>`;
+    SUMMARY.items.forEach(it => {
+      html += `<div class="stat-row"><span>${escapeHtml(it.label)}</span><span>${escapeHtml(it.value)}</span></div>`;
+    });
+    html += `</div>`;
+
+    if (visible.length === 0 && searchTerm) {
+      html += `<div class="empty">🔍 找不到符合條件的住宿</div>`;
+    }
+
+    visible.forEach(a => {
+      html += `<div class="acc-card">
+        <div class="acc-header">
+          <div class="acc-place">📍 ${highlight(escapeHtml(a.place), searchTerm)}</div>
+          <div class="acc-hotel">${highlight(linkify(a.hotel), searchTerm)}</div>
+        </div>
+        <div class="acc-body">
+          <div class="acc-row"><div class="label">📅 日期</div><div class="value">${highlight(escapeHtml(a.date), searchTerm)}</div></div>
+          <div class="acc-row"><div class="label">💰 台幣</div><div class="value price">NT$ ${highlight(escapeHtml(a.twd), searchTerm)}</div></div>
+          <div class="acc-row"><div class="label">💳 付款</div><div class="value">${highlight(linkify(a.fee), searchTerm)}</div></div>
+          <div class="acc-row"><div class="label">👤 訂房人</div><div class="value">${highlight(escapeHtml(a.booker), searchTerm)}</div></div>`;
+      if (a.note) {
+        html += `<div class="acc-row"><div class="label">📝 備註</div><div class="value">${highlight(linkify(a.note), searchTerm)}</div></div>`;
+      }
+      html += `</div></div>`;
+    });
+    $content.innerHTML = html;
+  }
+
+  function renderPlaces() {
+    const visible = PLACES.filter(matches);
+    if (visible.length === 0) {
+      $content.innerHTML = `<div class="empty">🔍 找不到符合條件的景點</div>`;
+      return;
+    }
+    let html = "";
+    visible.forEach(p => {
+      html += `<div class="day-card">
+        <div class="day-header" data-toggle>
+          <div class="day-tag">${escapeHtml(p.day)}</div>
+          <div class="day-route"><span>${highlight(linkify(p.route), searchTerm)}</span><span class="arrow">▾</span></div>
+        </div>
+        <div class="day-body">`;
+      if (p.stay) {
+        html += `<div class="section accommodation">
+          <div class="section-title"><span class="section-icon">🏨</span>住宿</div>
+          <div class="section-content">${highlight(linkify(p.stay), searchTerm)}</div>
+        </div>`;
+      }
+      if (p.sights) {
+        html += `<div class="section">
+          <div class="section-title"><span class="section-icon">📍</span>景點 / 行程</div>
+          <div class="section-content">${highlight(linkify(p.sights), searchTerm)}</div>
+        </div>`;
+      }
+      html += `</div></div>`;
+    });
+    $content.innerHTML = html;
+    attachToggle();
+  }
+
+  function attachToggle() {
+    document.querySelectorAll("[data-toggle]").forEach(el => {
+      el.addEventListener("click", () => el.parentElement.classList.toggle("collapsed"));
+    });
+  }
+
+  function render() {
+    if (activeTab === "itinerary") renderItinerary();
+    else if (activeTab === "accommodation") renderAccommodation();
+    else if (activeTab === "places") renderPlaces();
+  }
+
+  // 事件
+  $tabs.forEach(t => {
+    t.addEventListener("click", () => {
+      $tabs.forEach(x => x.classList.toggle("active", x === t));
+      activeTab = t.getAttribute("data-tab");
+      window.scrollTo({ top: 0 });
+      render();
+    });
+  });
+
+  let timer;
+  $searchInput.addEventListener("input", e => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      searchTerm = e.target.value.trim();
+      render();
+    }, 200);
+  });
+
+  $fabExpand.addEventListener("click", () => {
+    document.querySelectorAll(".day-card").forEach(c => c.classList.remove("collapsed"));
+  });
+  $fabCollapse.addEventListener("click", () => {
+    document.querySelectorAll(".day-card").forEach(c => c.classList.add("collapsed"));
+  });
+  $fabTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  document.addEventListener("scroll", () => {
+    const show = window.scrollY > 300;
+    [$fabExpand, $fabCollapse, $fabTop].forEach(b => b.classList.toggle("show", show));
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
